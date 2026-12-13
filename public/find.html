@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Search and save local concerts.">
+    <title>Find concerts | Local Concert Finder</title>
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js" defer></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="/js/find.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">Local Concert Finder</a>
+      <nav aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/about.html">About</a>
+        <a href="/find.html" aria-current="page">Find concerts</a>
+      </nav>
+    </header>
+    <main class="content-page search-page">
+      <p class="eyebrow">Plan a night out</p>
+      <h1>Find concerts</h1>
+      <p class="page-intro">Search Ticketmaster events, then save the shows you want to keep.</p>
+      <form id="search-form" class="search-form">
+        <label>City
+          <input name="city" type="text" autocomplete="address-level2" placeholder="Washington">
+        </label>
+        <label>State code
+          <input name="stateCode" type="text" maxlength="2" placeholder="DC">
+        </label>
+        <label>ZIP code
+          <input name="postalCode" type="text" inputmode="numeric" placeholder="20001">
+        </label>
+        <label>Start date
+          <input name="startDate" type="date">
+        </label>
+        <label>End date
+          <input name="endDate" type="date">
+        </label>
+        <label>Music type
+          <input name="classificationName" type="text" placeholder="Music">
+        </label>
+        <label class="wide-field">Artist or keyword
+          <input name="keyword" type="text" placeholder="Artist or event name">
+        </label>
+        <button type="submit">Search events</button>
+      </form>
+      <p id="search-status" class="status" role="status" aria-live="polite"></p>
+      <section class="results-section" aria-labelledby="results-heading">
+        <div class="section-heading"><div><p class="eyebrow">Ticketmaster results</p><h2 id="results-heading">Events</h2></div></div>
+        <div id="events-list" class="event-grid"></div>
+      </section>
+      <section class="visuals-section" aria-label="Search result views">
+        <article class="panel"><h2>Events by venue</h2><canvas id="venue-chart" aria-label="Bar chart showing events by venue"></canvas></article>
+        <article class="panel"><h2>Venue locations</h2><div id="event-map" aria-label="Map showing venue locations"></div></article>
+      </section>
+      <section class="saved-section" aria-labelledby="saved-heading">
+        <p class="eyebrow">Your list</p><h2 id="saved-heading">Saved concerts</h2>
+        <p id="saved-status" class="status" role="status" aria-live="polite"></p>
+        <ul id="saved-events" class="saved-list"></ul>
+      </section>
+    </main>
+    <footer><p>Event information is provided by Ticketmaster.</p></footer>
+  </body>
+</html>
