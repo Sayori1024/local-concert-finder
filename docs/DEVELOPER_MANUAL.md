@@ -2,7 +2,7 @@
 
 ### Local installation
 
-Use Node.js with npm. From the project directory, install the dependencies:
+Use Node.js 22 or newer with npm. From the project directory, install the dependencies:
 
 ```sh
 npm install
@@ -66,7 +66,7 @@ No separate automated test script is included. The project can be checked manual
 | `GET /api/saved-events?browserId=...` | Retrieves saved events for the browser ID from Supabase. |
 | `POST /api/saved-events` | Inserts the selected event and browser ID into Supabase. The request body contains `browserId` and an `event` object. |
 
-The front end uses Fetch API for all three calls. Ticketmaster credentials remain in the server environment.
+The front end uses Fetch API for all three calls. Express also serves the Home page at `/`, About at `/about.html`, and Find concerts at `/find.html`. API keys stay in the server environment.
 
 ### Known issues and future development
 
@@ -75,4 +75,4 @@ The front end uses Fetch API for all three calls. Ticketmaster credentials remai
 - The current saved-event feature adds and reads saved events. It does not include a remove action.
 - ZIP code, artist or keyword, date, and music-type searches depend on values supported by Ticketmaster and should be checked with the configured API key.
 
-Future developers can continue from the Week 13 Express and Vercel structure, the Week 12 Supabase connection, and the Ticketmaster event search endpoint.
+For the next update, add a way to remove a saved concert and prevent the same concert from being saved twice in one browser. A later update could let users sign in to access their saved concerts across browsers.
