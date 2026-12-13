@@ -1,5 +1,7 @@
 # Local Concert Finder
 
+[Live application on Vercel](https://local-concert-finder.vercel.app/)
+
 Local Concert Finder helps students, local music fans, and people visiting a new city find nearby concerts. Users can search Ticketmaster events by city or ZIP code, date, music type, artist, or keyword, view event details, and save concerts in Supabase for the current browser.
 
 The front end is built with HTML, CSS, and JavaScript. Chart.js summarizes the search results by venue, and Leaflet displays event venues with available coordinates. The application uses Node.js and Express for its server and runs locally or on Vercel.
