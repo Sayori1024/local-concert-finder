@@ -7,6 +7,7 @@ dotenv.config();
 
 const app = express();
 const port = process.env.PORT || 3000;
+const savedFields = 'id, browser_id, event_id, event_name, event_date, venue, event_url';
 
 app.use(bodyParser.json());
 app.use(express.static(__dirname + '/public'));
@@ -47,6 +48,7 @@ app.get('/api/events', async (req, res) => {
     'postalCode',
     'startDateTime',
     'endDateTime',
+    'localStartDateTime',
     'classificationName',
     'keyword',
     'size',
@@ -65,6 +67,7 @@ app.get('/api/events', async (req, res) => {
   }
 
   searchParameters.set('countryCode', 'US');
+  searchParameters.set('segmentName', 'Music');
   searchParameters.set('size', searchParameters.get('size') || '20');
   searchParameters.set('sort', searchParameters.get('sort') || 'date,asc');
   searchParameters.set('apikey', apiKey);
@@ -77,14 +80,22 @@ app.get('/api/events', async (req, res) => {
 
     if (!response.ok) {
       return res.status(response.status).json({
-        message: result.fault?.faultstring || 'Ticketmaster could not complete the search.',
+        message: 'Ticketmaster could not finish the search.',
       });
     }
 
-    const events = (result._embedded?.events || []).map((event) => {
-      const venue = event._embedded?.venues?.[0] || {};
-      const date = event.dates?.start || {};
-      const image = event.images?.find((item) => item.ratio === '16_9') || event.images?.[0];
+    const results = result._embedded || {};
+    const events = (results.events || []).map((event) => {
+      const embedded = event._embedded || {};
+      const venues = embedded.venues || [];
+      const venue = venues[0] || {};
+      const dates = event.dates || {};
+      const date = dates.start || {};
+      const images = event.images || [];
+      const image = images[0] || {};
+      const city = venue.city || {};
+      const state = venue.state || {};
+      const location = venue.location || {};
 
       return {
         id: event.id,
@@ -92,11 +103,11 @@ app.get('/api/events', async (req, res) => {
         date: date.localDate || '',
         time: date.localTime || '',
         venue: venue.name || '',
-        city: venue.city?.name || '',
-        state: venue.state?.stateCode || '',
-        latitude: venue.location?.latitude || '',
-        longitude: venue.location?.longitude || '',
-        image: image?.url || '',
+        city: city.name || '',
+        state: state.stateCode || '',
+        latitude: location.latitude || '',
+        longitude: location.longitude || '',
+        image: image.url || '',
         url: event.url || '',
       };
     });
@@ -119,27 +130,34 @@ app.get('/api/saved-events', async (req, res) => {
     const database = getSupabase();
     const { data, error } = await database
       .from('saved_events')
-      .select('id, browser_id, event_id, event_name, event_date, venue, event_url')
+      .select(savedFields)
       .eq('browser_id', browserId.trim())
       .order('id', { ascending: false });
 
     if (error) {
       console.error(`Supabase read error: ${JSON.stringify(error)}`);
-      return res.status(500).json({ message: 'Could not retrieve saved events.' });
+      return res.status(500).json({ message: 'Could not load your saved shows.' });
     }
 
     return res.json(data);
   } catch (error) {
     console.error('Supabase setup error:', error.message);
-    return res.status(500).json({ message: error.message });
+    return res.status(500).json({ message: 'Could not load your saved shows.' });
   }
 });
 
 app.post('/api/saved-events', async (req, res) => {
-  const { browserId, event } = req.body;
+  const { browserId, event } = req.body || {};
 
-  if (!browserId || !event?.id || !event?.name) {
-    return res.status(400).json({ message: 'A browser ID and event are required.' });
+  if (typeof browserId !== 'string' || !browserId.trim() || !event ||
+      typeof event.id !== 'string' || !event.id.trim() ||
+      typeof event.name !== 'string' || !event.name.trim()) {
+    return res.status(400).json({ message: 'Missing browser ID or show details.' });
+  }
+
+  let eventUrl = '';
+  if (typeof event.url === 'string' && event.url.startsWith('https://')) {
+    eventUrl = event.url;
   }
 
   try {
@@ -148,25 +166,25 @@ app.post('/api/saved-events', async (req, res) => {
       .from('saved_events')
       .insert([
         {
-          browser_id: browserId,
-          event_id: event.id,
-          event_name: event.name,
+          browser_id: browserId.trim(),
+          event_id: event.id.trim(),
+          event_name: event.name.trim(),
           event_date: event.date || null,
           venue: event.venue || '',
-          event_url: event.url || '',
+          event_url: eventUrl,
         },
       ])
-      .select('id, browser_id, event_id, event_name, event_date, venue, event_url');
+      .select(savedFields);
 
     if (error) {
       console.error(`Supabase write error: ${JSON.stringify(error)}`);
-      return res.status(500).json({ message: 'Could not save this event.' });
+      return res.status(500).json({ message: 'Could not save this show.' });
     }
 
     return res.json(data);
   } catch (error) {
     console.error('Supabase setup error:', error.message);
-    return res.status(500).json({ message: error.message });
+    return res.status(500).json({ message: 'Could not save this show.' });
   }
 });
 

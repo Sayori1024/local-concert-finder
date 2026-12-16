@@ -67,28 +67,15 @@ function createEventCard(event) {
   return card;
 }
 
-async function searchEvents(formData) {
+async function searchEvents() {
   const parameters = new URLSearchParams();
-  const city = formData.get('city').trim();
-  const postalCode = formData.get('postalCode').trim();
-
-  if (city) parameters.set('city', city);
-  if (postalCode) parameters.set('postalCode', postalCode);
-  if (formData.get('stateCode').trim()) {
-    parameters.set('stateCode', formData.get('stateCode').trim().toUpperCase());
-  }
-
-  const startDate = formData.get('startDate');
-  const endDate = formData.get('endDate');
-
-  if (startDate) parameters.set('startDateTime', `${startDate}T00:00:00Z`);
-  if (endDate) parameters.set('endDateTime', `${endDate}T23:59:59Z`);
-  if (formData.get('classificationName').trim()) {
-    parameters.set('classificationName', formData.get('classificationName').trim());
-  }
-  if (formData.get('keyword').trim()) {
-    parameters.set('keyword', formData.get('keyword').trim());
-  }
+  const city = document.getElementById('city').value.trim();
+  const postalCode = document.getElementById('postalCode').value.trim();
+  const state = document.getElementById('stateCode').value.trim().toUpperCase();
+  const musicType = document.getElementById('classificationName').value.trim();
+  const keyword = document.getElementById('keyword').value.trim();
+  const startDate = document.getElementById('startDate').value;
+  const endDate = document.getElementById('endDate').value;
 
   if (!city && !postalCode) {
     searchStatus.textContent = 'Enter a city or ZIP code to search.';
@@ -96,29 +83,42 @@ async function searchEvents(formData) {
   }
 
   if (startDate && endDate && startDate > endDate) {
-    searchStatus.textContent = 'The end date must be on or after the start date.';
+    searchStatus.textContent = 'Pick an end date on or after the start date.';
     return;
   }
 
-  searchStatus.textContent = 'Searching for concerts…';
-  eventsList.replaceChildren();
+  if (city) parameters.set('city', city);
+  if (postalCode) parameters.set('postalCode', postalCode);
+  if (state) parameters.set('stateCode', state);
+  if (musicType) parameters.set('classificationName', musicType);
+  if (keyword) parameters.set('keyword', keyword);
+
+  if (startDate || endDate) {
+    // Use a wide range if one date is missing.
+    const from = startDate || '1900-01-01';
+    const to = endDate || '2099-12-31';
+    parameters.set('localStartDateTime', `${from}T00:00:00,${to}T23:59:59`);
+  }
+
+  searchStatus.textContent = 'Looking for shows…';
+  eventsList.textContent = '';
 
   try {
     const response = await fetch(`/api/events?${parameters.toString()}`);
     const events = await response.json();
 
     if (!response.ok) {
-      throw new Error(events.message || 'The search could not be completed.');
+      throw new Error(events.message || 'Could not find shows right now.');
     }
 
     if (events.length === 0) {
-      searchStatus.textContent = 'No events matched this search.';
+      searchStatus.textContent = 'No shows found.';
       updateSearchViews([]);
       return;
     }
 
     events.forEach((event) => eventsList.appendChild(createEventCard(event)));
-    searchStatus.textContent = `${events.length} events found.`;
+    searchStatus.textContent = `${events.length} found.`;
     updateSearchViews(events);
   } catch (error) {
     searchStatus.textContent = error.message;
@@ -199,7 +199,7 @@ async function saveEvent(event, button) {
     const result = await response.json();
 
     if (!response.ok) {
-      throw new Error(result.message || 'The event could not be saved.');
+      throw new Error(result.message || 'Could not save this show.');
     }
 
     button.textContent = 'Saved';
@@ -217,10 +217,10 @@ async function loadSavedEvents() {
     const savedEvents = await response.json();
 
     if (!response.ok) {
-      throw new Error(savedEvents.message || 'Saved events could not be loaded.');
+      throw new Error(savedEvents.message || 'Could not load your saved shows.');
     }
 
-    savedEventsList.replaceChildren();
+    savedEventsList.textContent = '';
     savedEvents.forEach((event) => {
       const item = document.createElement('li');
       const title = document.createElement('strong');
@@ -231,7 +231,7 @@ async function loadSavedEvents() {
       details.textContent = [event.event_date, event.venue].filter(Boolean).join(' | ');
       item.appendChild(details);
 
-      if (event.event_url) {
+      if (event.event_url && event.event_url.startsWith('https://')) {
         const link = document.createElement('a');
         link.href = event.event_url;
         link.target = '_blank';
@@ -243,7 +243,7 @@ async function loadSavedEvents() {
       savedEventsList.appendChild(item);
     });
 
-    savedStatus.textContent = savedEvents.length ? `${savedEvents.length} saved events.` : 'No saved events yet.';
+    savedStatus.textContent = savedEvents.length ? `${savedEvents.length} saved events.` : 'Nothing saved yet.';
   } catch (error) {
     savedStatus.textContent = error.message;
   }
@@ -251,7 +251,7 @@ async function loadSavedEvents() {
 
 searchForm.addEventListener('submit', (event) => {
   event.preventDefault();
-  searchEvents(new FormData(searchForm));
+  searchEvents();
 });
 
 loadSavedEvents();

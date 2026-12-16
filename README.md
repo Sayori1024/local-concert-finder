@@ -1,34 +1,34 @@
 # Local Concert Finder
 
-[Live application on Vercel](https://local-concert-finder.vercel.app/)
+[Live site on Vercel](https://local-concert-finder.vercel.app/)
 
-Local Concert Finder helps students, local music fans, and people visiting a new city find nearby concerts. Users can search Ticketmaster events by city or ZIP code, date, music type, artist, or keyword, view event details, and save concerts in Supabase for the current browser.
+Find U.S. concerts by city or ZIP code. See them on a map and save the ones you like.
 
-The front end is built with HTML, CSS, and JavaScript. Chart.js summarizes the search results by venue, and Leaflet displays event venues with available coordinates. The application uses Node.js and Express for its server and runs locally or on Vercel.
-
-Target browsers are current desktop versions of Chrome, Edge, Firefox, and Safari. Mobile layouts are supported by the page styles.
+The site is built for current versions of Chrome, Edge, Firefox, and Safari on desktop. It also fits smaller screens.
 
 [Developer Manual](docs/DEVELOPER_MANUAL.md)
 
 ## Developer Manual
 
-### Local installation
+### Set up
 
-Use Node.js 22 or newer with npm. From the project directory, install the dependencies:
+Use Node.js 22 or newer with npm. Run this in the project folder.
 
 ```sh
 npm install
 ```
 
-Copy `.env.example` to `.env` and set these values:
+The site loads Chart.js and Leaflet from the web.
 
-- `TICKETMASTER_API_KEY` is the Ticketmaster Discovery API key.
-- `SUPABASE_URL` is the Supabase project URL.
-- `SUPABASE_KEY` is the Supabase secret API key used by the server.
+Copy `.env.example` to `.env` if you need one, then fill in the three values below.
 
-Keep `.env` on the local machine. It is excluded from Git.
+- Use your Ticketmaster key for `TICKETMASTER_API_KEY`.
+- Use your Supabase project URL for `SUPABASE_URL`.
+- Use your Supabase secret API key for `SUPABASE_KEY`.
 
-In the Supabase SQL Editor, create the table and give the server role permission to read and insert saved events:
+Keep `.env` on your computer. Git ignores it.
+
+In a new database, create the table in the Supabase SQL Editor.
 
 ```sql
 create table public.saved_events (
@@ -46,45 +46,41 @@ revoke all on table public.saved_events from public, anon, authenticated, servic
 grant select, insert on table public.saved_events to service_role;
 ```
 
-The server uses the Supabase key from its environment to read and insert rows. The browser sends the browser ID with the saved-event request.
-
-### Run the application
-
-Start the local Express server:
+### Run
 
 ```sh
 npm start
 ```
 
-Open `http://localhost:3000`. The server uses port 3000 unless `PORT` is set.
+Open [localhost:3000](http://localhost:3000). To use another port, set `PORT` in `.env`.
 
-For Vercel, import the project repository and add `TICKETMASTER_API_KEY`, `SUPABASE_URL`, and `SUPABASE_KEY` as project environment variables. Deploy the project and use the Vercel URL to open the application.
+Import the repo into Vercel. Add the same three environment variables, then deploy.
 
-### Tests and manual checks
+### Check it
 
-No separate automated test script is included. The project can be checked manually in the browser:
+There are no automated tests. Try these steps in a browser.
 
-1. Open Find concerts and submit a city or ZIP code.
-2. Confirm that event cards appear and the venue chart and map update.
-3. Save an event and confirm it appears under Saved concerts.
-4. Reload the page and confirm the saved event is loaded from Supabase.
-5. Try a search without a city or ZIP code and confirm that the page explains what is needed.
+1. On Find concerts, search for Washington, DC or ZIP code 20001.
+2. Check that the shows, chart, and map load.
+3. Save a show and reload the page. The show should still be on your list.
+4. Clear the city and ZIP code. Search again and check that the page asks for one of them.
 
-### Server API
+### API
 
-| Method and path | Purpose |
+| Route | What it does |
 | --- | --- |
-| `GET /api/events` | Sends the allowed search parameters to Ticketmaster and returns event details used by the page. |
-| `GET /api/saved-events?browserId=...` | Retrieves saved events for the browser ID from Supabase. |
-| `POST /api/saved-events` | Inserts the selected event and browser ID into Supabase. The request body contains `browserId` and an `event` object. |
+| `GET /api/events` | Finds shows on Ticketmaster by `city` or `postalCode`. For example, `/api/events?postalCode=20001`. |
+| `GET /api/saved-events?browserId=...` | Loads the shows saved for this browser. |
+| `POST /api/saved-events` | Saves a show in Supabase. Send `browserId` and an `event` with at least `id` and `name` as JSON. |
 
-The front end uses Fetch API for all three calls. Express also serves the Home page at `/`, About at `/about.html`, and Find concerts at `/find.html`. API keys stay in the server environment.
+A search returns up to 20 shows by default. The form sends `stateCode`, `classificationName`, `keyword`, or `localStartDateTime` when you use those filters.
 
-### Known issues and future development
+The three pages are `/`, `/about.html`, and `/find.html`.
 
-- The saved-event list is associated with a browser ID stored in that browser's local storage. It is not a user account.
-- Events without venue coordinates do not appear on the map.
-- The current saved-event feature adds and reads saved events. It does not include a remove action.
-- ZIP code, artist or keyword, date, and music-type searches depend on values supported by Ticketmaster and should be checked with the configured API key.
+### Limits and next steps
 
-For the next update, add a way to remove a saved concert and prevent the same concert from being saved twice in one browser. A later update could let users sign in to access their saved concerts across browsers.
+- Use the same browser to see your saved shows.
+- The map skips venues without coordinates.
+- You can save the same show twice.
+
+Next, stop the same show from being saved twice and add a Remove button.

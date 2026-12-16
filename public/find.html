@@ -21,36 +21,35 @@
       </nav>
     </header>
     <main class="content-page search-page">
-      <p class="eyebrow">Plan a night out</p>
       <h1>Find concerts</h1>
-      <p class="page-intro">Search Ticketmaster events, then save the shows you want to keep.</p>
+      <p class="page-intro">Enter a city or ZIP code to get started.</p>
       <form id="search-form" class="search-form">
         <label>City
-          <input name="city" type="text" autocomplete="address-level2" placeholder="Washington">
+          <input id="city" name="city" type="text" autocomplete="address-level2" placeholder="Washington">
         </label>
         <label>State code
-          <input name="stateCode" type="text" maxlength="2" placeholder="DC">
+          <input id="stateCode" name="stateCode" type="text" maxlength="2" placeholder="DC">
         </label>
         <label>ZIP code
-          <input name="postalCode" type="text" inputmode="numeric" placeholder="20001">
+          <input id="postalCode" name="postalCode" type="text" inputmode="numeric" placeholder="20001">
         </label>
         <label>Start date
-          <input name="startDate" type="date">
+          <input id="startDate" name="startDate" type="date">
         </label>
         <label>End date
-          <input name="endDate" type="date">
+          <input id="endDate" name="endDate" type="date">
         </label>
         <label>Music type
-          <input name="classificationName" type="text" placeholder="Music">
+          <input id="classificationName" name="classificationName" type="text" placeholder="Rock">
         </label>
         <label class="wide-field">Artist or keyword
-          <input name="keyword" type="text" placeholder="Artist or event name">
+          <input id="keyword" name="keyword" type="text" placeholder="Artist or event name">
         </label>
         <button type="submit">Search events</button>
       </form>
       <p id="search-status" class="status" role="status" aria-live="polite"></p>
       <section class="results-section" aria-labelledby="results-heading">
-        <div class="section-heading"><div><p class="eyebrow">Ticketmaster results</p><h2 id="results-heading">Events</h2></div></div>
+        <h2 id="results-heading">Shows</h2>
         <div id="events-list" class="event-grid"></div>
       </section>
       <section class="visuals-section" aria-label="Search result views">
@@ -58,11 +57,11 @@
         <article class="panel"><h2>Venue locations</h2><div id="event-map" aria-label="Map showing venue locations"></div></article>
       </section>
       <section class="saved-section" aria-labelledby="saved-heading">
-        <p class="eyebrow">Your list</p><h2 id="saved-heading">Saved concerts</h2>
+        <h2 id="saved-heading">Saved concerts</h2>
         <p id="saved-status" class="status" role="status" aria-live="polite"></p>
         <ul id="saved-events" class="saved-list"></ul>
       </section>
     </main>
-    <footer><p>Event information is provided by Ticketmaster.</p></footer>
+    <footer><p>Show info from Ticketmaster.</p></footer>
   </body>
 </html>
